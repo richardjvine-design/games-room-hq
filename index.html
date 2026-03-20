@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Games Room HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script>
+  // Suppress the Babel in-browser transformer warning
+  const _warn = console.warn.bind(console);
+  console.warn = (...args) => {
+    if (typeof args[0] === 'string' && args[0].includes('in-browser')) return;
+    _warn(...args);
+  };
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #050510;
+    color: #e0e8ff;
+    min-height: 100vh;
+  }
+
+  /* ===== NEON THEME ===== */
+  body.neon {
+    --bg: #050510;
+    --bg2: #0a0a1f;
+    --bg3: #0d0d2b;
+    --card: #0f0f2e;
+    --card2: #141440;
+    --border: #1a1a5e;
+    --accent1: #00f5ff;
+    --accent2: #ff00e5;
+    --accent3: #ffdd00;
+    --accent4: #00ff88;
+    --text: #e0e8ff;
+    --text2: #8899cc;
+    --shadow1: 0 0 20px rgba(0,245,255,0.4);
+    --shadow2: 0 0 20px rgba(255,0,229,0.4);
+    --header-font: 'Orbitron', sans-serif;
+    --body-font: 'Rajdhani', sans-serif;
+    --display-font: 'Bebas Neue', sans-serif;
+    background: #050510;
+    color: #e0e8ff;
+    font-family: var(--body-font);
+    min-height: 100vh;
+  }
+
+  /* ===== LOUNGE THEME ===== */
+  body.lounge {
+    --bg: #0c0a08;
+    --bg2: #12100d;
+    --bg3: #1a1612;
+    --card: #1e1a14;
+    --card2: #252018;
+    --border: #3a3020;
+    --accent1: #c9a84c;
+    --accent2: #e8c870;
+    --accent3: #ff6b35;
+    --accent4: #6db89e;
+    --text: #f0ead8;
+    --text2: #a09070;
+    --shadow1: 0 0 20px rgba(201,168,76,0.3);
+    --shadow2: 0 0 20px rgba(232,200,112,0.2);
+    --header-font: 'Playfair Display', serif;
+    --body-font: 'Cormorant Garamond', serif;
+    --display-font: 'Bebas Neue', sans-serif;
+    background: #0c0a08;
+    color: #f0ead8;
+    font-family: var(--body-font);
+    min-height: 100vh;
+  }
+
+  /* ===== SHARED STYLES ===== */
+  .app-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  /* BG Effects */
+  body.neon .bg-effect {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 10% 20%, rgba(0,245,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 90% 80%, rgba(255,0,229,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 50% 50%, rgba(0,0,80,0.3) 0%, transparent 70%);
+  }
+  body.lounge .bg-effect {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 15%, rgba(201,168,76,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 85% 85%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+  body.neon .grid-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+  body.lounge .grid-overlay { display: none; }
+
+  .content { position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 16px;
+    margin-bottom: 0;
+    gap: 12px;
+  }
+  .logo-area h1 {
+    font-family: var(--display-font);
+    letter-spacing: 4px;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    line-height: 1;
+  }
+  body.neon .logo-area h1 {
+    color: var(--accent1);
+    text-shadow: 0 0 24px var(--accent1), 0 0 48px rgba(0,245,255,0.25);
+  }
+  body.lounge .logo-area h1 { color: var(--accent1); letter-spacing: 6px; }
+  .logo-area p {
+    font-size: 0.65rem;
+    color: var(--text2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* THEME TOGGLE — compact icon pair */
+  .theme-toggle {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 4px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .theme-btn {
+    padding: 7px 13px;
+    border-radius: 24px;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: all 0.25s;
+    cursor: pointer;
+    border: none;
+    font-family: var(--body-font);
+    white-space: nowrap;
+  }
+  body.neon .theme-btn.active { background: var(--accent1); color: #000; box-shadow: 0 0 12px var(--accent1); }
+  body.lounge .theme-btn.active { background: var(--accent1); color: #000; }
+  .theme-btn.inactive { background: transparent; color: var(--text2); }
+
+  /* NAV — single horizontal scrolling pill bar */
+  .nav-bar {
+    display: flex;
+    gap: 0;
+    margin: 12px -16px 24px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 18px 12px;
+    font-family: var(--body-font);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    transition: color 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .nav-tab::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 16px; right: 16px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--accent1);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .nav-tab.active { color: var(--accent1); }
+  .nav-tab.active::after { transform: scaleX(1); }
+  body.neon .nav-tab.active { text-shadow: 0 0 10px rgba(0,245,255,0.5); }
+  .nav-tab-icon { font-size: 1.3rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent1); }
+  .card-title {
+    font-family: var(--header-font);
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* GAME CARDS */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .game-card:hover::before { transform: scaleX(1); }
+  .game-card:hover {
+    border-color: var(--accent1);
+    transform: translateY(-4px);
+  }
+  body.neon .game-card:hover { box-shadow: 0 8px 30px rgba(0,245,255,0.15); }
+  body.lounge .game-card:hover { box-shadow: 0 8px 30px rgba(201,168,76,0.12); }
+
+  .game-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+  .game-name {
+    font-family: var(--display-font);
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .game-category {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 16px;
+  }
+  .game-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85rem;
+  }
+  .game-stat { color: var(--text2); }
+  .game-stat span { color: var(--accent1); font-weight: 700; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: var(--body-font);
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+  }
+  .btn-primary {
+    background: var(--accent1);
+    color: #000;
+  }
+  body.neon .btn-primary:hover { box-shadow: 0 0 20px var(--accent1); }
+  body.lounge .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent1); color: var(--accent1); }
+  .btn-danger {
+    background: rgba(255,60,60,0.1);
+    color: #ff6060;
+    border: 1px solid rgba(255,60,60,0.3);
+  }
+  .btn-danger:hover { background: rgba(255,60,60,0.2); }
+  .btn-sm { padding: 7px 14px; font-size: 0.75rem; }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 16px; }
+  .input-label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus { border-color: var(--accent1); }
+  body.neon .input:focus { box-shadow: 0 0 12px rgba(0,245,255,0.2); }
+  select.input { cursor: pointer; }
+
+  /* LEADERBOARD */
+  .leaderboard { width: 100%; }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .lb-row:hover { border-color: var(--accent1); }
+  .lb-rank {
+    font-family: var(--display-font);
+    font-size: 1.4rem;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .rank-1 { color: #ffd700; }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+  .lb-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: var(--header-font);
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+  .lb-name { flex: 1; font-size: 1.1rem; font-weight: 600; }
+  .lb-wins {
+    font-family: var(--display-font);
+    font-size: 1.8rem;
+    color: var(--accent1);
+    letter-spacing: 1px;
+  }
+  .lb-meta { font-size: 0.75rem; color: var(--text2); text-align: right; }
+
+  /* MATCH FORM */
+  .match-form { display: grid; gap: 16px; }
+  .players-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .player-chip {
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--card2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: var(--body-font);
+    font-size: 0.85rem;
+    color: var(--text2);
+  }
+  .player-chip.selected {
+    border-color: var(--accent1);
+    color: var(--accent1);
+    background: rgba(0,0,0,0.3);
+  }
+  body.neon .player-chip.selected { box-shadow: 0 0 10px rgba(0,245,255,0.2); }
+
+  .player-chip.winner {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    background: rgba(255,221,0,0.05);
+  }
+  body.neon .player-chip.winner { box-shadow: 0 0 12px rgba(255,221,0,0.3); }
+  body.lounge .player-chip.winner { border-color: var(--accent3); color: var(--accent3); }
+
+  /* CELEBRATION OVERLAY */
+  .celebration {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .celebration-content { text-align: center; position: relative; }
+  .celebration h2 {
+    font-family: var(--display-font);
+    font-size: clamp(3rem, 10vw, 6rem);
+    letter-spacing: 6px;
+    animation: pulse 0.5s ease infinite alternate;
+  }
+  body.neon .celebration h2 { color: var(--accent1); text-shadow: 0 0 40px var(--accent1), 0 0 80px var(--accent2); }
+  body.lounge .celebration h2 { color: var(--accent1); }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .celebration-winner {
+    font-family: var(--display-font);
+    font-size: clamp(2rem, 7vw, 4rem);
+    letter-spacing: 4px;
+    color: var(--text);
+    margin: 10px 0;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-100px) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(400px) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+  .trophy-emoji { font-size: 5rem; animation: bounce 0.6s ease infinite alternate; margin-bottom: 20px; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: var(--body-font);
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .tab.active { border-color: var(--accent2); color: var(--accent2); background: rgba(0,0,0,0.2); }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--display-font);
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-sub { font-size: 0.85rem; color: var(--text2); letter-spacing: 1px; margin-bottom: 24px; }
+
+  /* PLAYER CARDS */
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .player-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .player-card:hover { border-color: var(--accent1); transform: translateY(-2px); }
+  .player-avatar-big {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: var(--header-font);
+    border: 2px solid var(--accent1);
+  }
+  body.neon .player-avatar-big { box-shadow: 0 0 15px rgba(0,245,255,0.3); }
+  .player-card-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+  .player-card-stats { display: flex; justify-content: center; gap: 20px; }
+  .pstat { text-align: center; }
+  .pstat-val { font-family: var(--display-font); font-size: 1.5rem; color: var(--accent1); }
+  .pstat-label { font-size: 0.7rem; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* RECENT MATCHES */
+  .match-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .match-game-icon { font-size: 1.4rem; }
+  .match-info { flex: 1; }
+  .match-title { font-size: 0.95rem; font-weight: 600; }
+  .match-players { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+  .match-winner-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  body.neon .match-winner-badge { background: rgba(0,255,136,0.1); color: var(--accent4); border: 1px solid var(--accent4); }
+  body.lounge .match-winner-badge { background: rgba(109,184,158,0.1); color: var(--accent4); border: 1px solid var(--accent4); }
+  .match-date { font-size: 0.75rem; color: var(--text2); white-space: nowrap; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text2); }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 16px; }
+
+  /* DIALOG */
+  .dialog-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .dialog {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%; max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  body.neon .dialog { box-shadow: 0 0 50px rgba(0,245,255,0.1); }
+  body.lounge .dialog { box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .dialog-title {
+    font-family: var(--display-font);
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    color: var(--accent1);
+  }
+  .dialog-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent1); }
+
+  /* NEON FLICKER */
+  body.neon .neon-flicker {
+    animation: flicker 8s infinite;
+  }
+  @keyframes flicker {
+    0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
+    20%,24%,55% { opacity: 0.7; }
+  }
+
+  /* STATS BAR */
+  .stat-bar-container { margin-bottom: 6px; }
+  .stat-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text2); margin-bottom: 4px; }
+  .stat-bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition: width 0.8s ease;
+  }
+  body.neon .stat-bar-fill { box-shadow: 0 0 8px var(--accent1); }
+
+  /* TOP RIBBON */
+  .top-ribbon {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .ribbon-stat {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .ribbon-val {
+    font-family: var(--display-font);
+    font-size: 2.2rem;
+    color: var(--accent1);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .ribbon-label { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+
+  /* AVATAR PHOTO */
+  .avatar-mode-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .avatar-mode-btn {
+    flex: 1;
+    padding: 14px 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: var(--body-font);
+    color: var(--text2);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    border-right: 1px solid var(--border);
+  }
+  .avatar-mode-btn:last-child { border-right: none; }
+  .avatar-mode-btn.active { background: var(--accent1); color: #000; }
+  body.neon .avatar-mode-btn.active { box-shadow: inset 0 0 20px rgba(0,0,0,0.2); }
+  .avatar-mode-btn .mode-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+  .avatar-preview-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 3px solid var(--accent1);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card2);
+    font-size: 2.8rem;
+    font-weight: 700;
+    font-family: var(--header-font);
+  }
+  body.neon .avatar-preview-circle { box-shadow: 0 0 25px rgba(0,245,255,0.35); }
+  body.lounge .avatar-preview-circle { box-shadow: 0 0 25px rgba(201,168,76,0.25); }
+  .avatar-preview-circle video,
+  .avatar-preview-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+  .camera-tap-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text2);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    animation: fadeHint 1.5s ease infinite alternate;
+  }
+  @keyframes fadeHint { from { opacity: 0.4; } to { opacity: 1; } }
+
+  .camera-btn-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+    color: var(--text2);
+  }
+  .upload-zone:hover { border-color: var(--accent1); color: var(--accent1); }
+  .upload-zone .upload-icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .upload-zone .upload-label { font-size: 0.85rem; letter-spacing: 1px; }
+
+  .avatar-initials-preview {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem;
+    font-weight: 700;
+    font-family: var(--header-font);
+    border: 3px solid var(--accent1);
+  }
+  body.neon .avatar-initials-preview { box-shadow: 0 0 25px rgba(0,245,255,0.35); }
+  body.lounge .avatar-initials-preview { box-shadow: 0 0 25px rgba(201,168,76,0.25); }
+
+
+  /* START NEW GAME BUTTON */
+  .start-game-btn {
+    width: 100%;
+    padding: 22px 20px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--display-font);
+    font-size: 1.6rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .start-game-btn:active { transform: scale(0.97); }
+  body.neon .start-game-btn {
+    background: linear-gradient(135deg, #00c8d4 0%, #00f5ff 50%, #00d4aa 100%);
+    color: #000;
+    box-shadow: 0 4px 30px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.2);
+  }
+  body.neon .start-game-btn:hover {
+    box-shadow: 0 6px 40px rgba(0,245,255,0.7), 0 0 80px rgba(0,245,255,0.3);
+    transform: translateY(-1px);
+  }
+  body.lounge .start-game-btn {
+    background: linear-gradient(135deg, #b8922a 0%, #c9a84c 50%, #e8c870 100%);
+    color: #000;
+    box-shadow: 0 4px 30px rgba(201,168,76,0.45);
+  }
+  body.lounge .start-game-btn:hover {
+    box-shadow: 0 6px 40px rgba(201,168,76,0.65);
+    transform: translateY(-1px);
+  }
+  .start-game-btn .btn-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    animation: btnPulse 2.5s ease infinite;
+    pointer-events: none;
+  }
+  body.neon .start-game-btn .btn-pulse {
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+  }
+  body.lounge .start-game-btn .btn-pulse {
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+  }
+  @keyframes btnPulse {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
+  }
+  .start-game-btn .btn-icon { font-size: 1.8rem; }
+
+  /* ── REDESIGNED DASHBOARD ── */
+  .dash-hero {
+    border-radius: 20px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  body.neon .dash-hero {
+    background: linear-gradient(135deg, #050518 0%, #0a0a2e 50%, #0d0520 100%);
+    border-color: rgba(0,245,255,0.2);
+  }
+  body.lounge .dash-hero {
+    background: linear-gradient(135deg, #0c0a08 0%, #1a1408 50%, #120e06 100%);
+    border-color: rgba(201,168,76,0.2);
+  }
+  .dash-hero-glow {
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  body.neon .dash-hero-glow { background: radial-gradient(circle, rgba(0,245,255,0.12) 0%, transparent 70%); }
+  body.lounge .dash-hero-glow { background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%); }
+  .dash-hero-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .dash-hero-title {
+    font-family: var(--display-font);
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    letter-spacing: 2px;
+    color: var(--accent1);
+    margin-bottom: 4px;
+  }
+  body.neon .dash-hero-title { text-shadow: 0 0 20px rgba(0,245,255,0.5); }
+  .dash-hero-sub { font-size: 0.85rem; color: var(--text2); }
+
+  .dash-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .dash-stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .dash-stat-box:hover { border-color: var(--accent1); }
+  .dash-stat-val {
+    font-family: var(--display-font);
+    font-size: 2rem;
+    color: var(--accent1);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .dash-stat-lbl { font-size: 0.65rem; color: var(--text2); text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; }
+
+  .dash-section-title {
+    font-family: var(--header-font);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dash-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .dash-match-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .dash-match-row:hover { border-color: var(--accent1); }
+  .dash-match-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .dash-match-body { flex: 1; min-width: 0; }
+  .dash-match-game { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dash-match-players { font-size: 0.78rem; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dash-winner-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  body.neon .dash-winner-pill { background: rgba(0,255,136,0.12); color: #00ff88; border: 1px solid rgba(0,255,136,0.3); }
+  body.lounge .dash-winner-pill { background: rgba(109,184,158,0.12); color: #6db89e; border: 1px solid rgba(109,184,158,0.3); }
+  .dash-match-date { font-size: 0.72rem; color: var(--text2); flex-shrink: 0; }
+
+  .dash-play-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  body.neon .dash-play-btn { box-shadow: 0 0 24px rgba(0,245,255,0.25); }
+
+  .dash-game-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .dash-game-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text2);
+  }
+  .dash-game-pill:hover { border-color: var(--accent1); color: var(--accent1); }
+  body.neon .dash-game-pill:hover { box-shadow: 0 0 10px rgba(0,245,255,0.15); }
+
+  /* ── REDESIGNED LEADERBOARD ── */
+  .lb-podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    padding: 20px 10px 0;
+  }
+  .podium-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    max-width: 130px;
+  }
+  .podium-slot.first { order: 2; }
+  .podium-slot.second { order: 1; }
+  .podium-slot.third { order: 3; }
+
+  .podium-avatar-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .podium-crown {
+    position: absolute;
+    top: -18px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4rem;
+    animation: crownBob 2s ease infinite alternate;
+  }
+  @keyframes crownBob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-4px); } }
+  .podium-name {
+    font-family: var(--display-font);
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 4px;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .podium-wins {
+    font-family: var(--display-font);
+    font-size: 1.5rem;
+    text-align: center;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .podium-wins.gold { color: #ffd700; }
+  .podium-wins.silver { color: #c0c0c0; }
+  .podium-wins.bronze { color: #cd7f32; }
+  .podium-wins-label { font-size: 0.65rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+
+  .podium-block {
+    width: 100%;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display-font);
+    font-size: 1.6rem;
+    color: rgba(255,255,255,0.15);
+  }
+  .podium-block.first { height: 80px; }
+  .podium-block.second { height: 56px; }
+  .podium-block.third { height: 40px; }
+  body.neon .podium-block.first { background: linear-gradient(180deg, rgba(255,215,0,0.25) 0%, rgba(255,215,0,0.08) 100%); border: 1px solid rgba(255,215,0,0.3); }
+  body.neon .podium-block.second { background: linear-gradient(180deg, rgba(192,192,192,0.2) 0%, rgba(192,192,192,0.06) 100%); border: 1px solid rgba(192,192,192,0.2); }
+  body.neon .podium-block.third { background: linear-gradient(180deg, rgba(205,127,50,0.2) 0%, rgba(205,127,50,0.06) 100%); border: 1px solid rgba(205,127,50,0.2); }
+  body.lounge .podium-block.first { background: linear-gradient(180deg, rgba(255,215,0,0.2) 0%, rgba(255,215,0,0.05) 100%); border: 1px solid rgba(255,215,0,0.25); }
+  body.lounge .podium-block.second { background: linear-gradient(180deg, rgba(192,192,192,0.15) 0%, rgba(192,192,192,0.04) 100%); border: 1px solid rgba(192,192,192,0.15); }
+  body.lounge .podium-block.third { background: linear-gradient(180deg, rgba(205,127,50,0.15) 0%, rgba(205,127,50,0.04) 100%); border: 1px solid rgba(205,127,50,0.15); }
+
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .lb-table-row:hover { border-color: var(--accent1); transform: translateX(3px); }
+  body.neon .lb-table-row:hover { box-shadow: -3px 0 0 var(--accent1), 0 0 15px rgba(0,245,255,0.08); }
+  body.lounge .lb-table-row:hover { box-shadow: -3px 0 0 var(--accent1); }
+  .lb-pos {
+    font-family: var(--display-font);
+    font-size: 1.2rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+    color: var(--text2);
+  }
+  .lb-player-info { flex: 1; min-width: 0; }
+  .lb-player-name { font-weight: 700; font-size: 1rem; }
+  .lb-player-sub { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+  .lb-win-count {
+    font-family: var(--display-font);
+    font-size: 2rem;
+    color: var(--accent1);
+    letter-spacing: 1px;
+    text-align: right;
+    line-height: 1;
+  }
+  .lb-win-label { font-size: 0.65rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; text-align: right; }
+
+  .lb-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  body.neon .lb-streak { background: rgba(255,100,0,0.15); color: #ff9944; border: 1px solid rgba(255,100,0,0.3); }
+  body.lounge .lb-streak { background: rgba(255,107,53,0.15); color: var(--accent3); border: 1px solid rgba(255,107,53,0.3); }
+
+  .lb-filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .lb-filter-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: var(--body-font);
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .lb-filter-btn:hover { color: var(--text); border-color: var(--accent1); }
+  .lb-filter-btn.active { border-color: var(--accent1); color: var(--accent1); background: rgba(0,0,0,0.2); }
+
+  /* GAME DETAIL / PLAY SCREEN */
+  .play-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .back-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--body-font);
+    font-size: 1rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+  .play-game-icon { font-size: 3.5rem; line-height: 1; }
+  .play-game-name {
+    font-family: var(--display-font);
+    font-size: clamp(2rem, 6vw, 3rem);
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+  body.neon .play-game-name { text-shadow: 0 0 20px rgba(0,245,255,0.2); }
+  .play-game-cat { font-size: 0.8rem; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .play-step-label {
+    font-family: var(--header-font);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent2);
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  body.lounge .step-num { background: var(--accent1); }
+
+  .player-select-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .player-select-card {
+    padding: 14px 8px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .player-select-card:hover { border-color: var(--accent1); transform: translateY(-2px); }
+  .player-select-card.in-game {
+    border-color: var(--accent1);
+    background: rgba(0,245,255,0.06);
+  }
+  body.lounge .player-select-card.in-game { background: rgba(201,168,76,0.06); }
+  body.neon .player-select-card.in-game { box-shadow: 0 0 14px rgba(0,245,255,0.15); }
+  .player-select-card.is-winner {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.08);
+  }
+  body.neon .player-select-card.is-winner { box-shadow: 0 0 18px rgba(255,215,0,0.3); }
+  .player-select-name { font-size: 0.85rem; font-weight: 600; margin-top: 8px; word-break: break-word; }
+  .player-check {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent1);
+    color: #000;
+    font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .winner-crown {
+    position: absolute;
+    top: -8px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+  }
+
+  .game-history-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+  }
+  .game-stat-mini {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .game-stat-mini-item { text-align: center; }
+  .game-stat-mini-val { font-family: var(--display-font); font-size: 1.8rem; color: var(--accent1); }
+  .game-stat-mini-label { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+  .record-btn {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    border-radius: 14px;
+    margin-top: 8px;
+  }
+  body.neon .record-btn:not(:disabled) { box-shadow: 0 0 30px rgba(0,245,255,0.3); }
+
+  /* ADMIN */
+  .admin-locked {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .lock-icon { font-size: 4rem; margin-bottom: 20px; animation: pulse2 2s ease infinite; }
+  @keyframes pulse2 { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .admin-pin-row { display: flex; gap: 10px; max-width: 340px; margin: 20px auto 0; }
+  .pin-dots { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--accent1);
+    transition: background 0.2s;
+  }
+  .pin-dot.filled { background: var(--accent1); }
+  body.neon .pin-dot.filled { box-shadow: 0 0 8px var(--accent1); }
+
+  .admin-section { margin-bottom: 30px; }
+  .admin-warning {
+    background: rgba(255,60,60,0.08);
+    border: 1px solid rgba(255,60,60,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: #ff8080;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .edit-match-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .edit-match-info { flex: 1; min-width: 160px; }
+  .edit-match-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-edit {
+    background: rgba(0,245,255,0.08);
+    color: var(--accent1);
+    border: 1px solid rgba(0,245,255,0.3);
+  }
+  body.lounge .btn-edit { background: rgba(201,168,76,0.08); color: var(--accent1); border-color: rgba(201,168,76,0.3); }
+  .btn-edit:hover { background: rgba(0,245,255,0.18); }
+
+  /* ENHANCEMENTS */
+  .enhance-form { display: grid; gap: 12px; margin-bottom: 24px; }
+  .enhance-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .enhance-row:hover { border-color: var(--accent1); }
+  .enhance-row.done { opacity: 0.5; }
+  .enhance-votes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .vote-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 6px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--body-font);
+  }
+  .vote-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+  body.neon .vote-btn:hover { box-shadow: 0 0 8px rgba(0,245,255,0.3); }
+  .vote-count {
+    font-family: var(--display-font);
+    font-size: 1.3rem;
+    color: var(--accent1);
+    line-height: 1;
+  }
+  .enhance-body { flex: 1; }
+  .enhance-title { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  .enhance-desc { font-size: 0.85rem; color: var(--text2); margin-bottom: 8px; }
+  .enhance-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .enhance-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .badge-idea { background: rgba(0,245,255,0.1); color: var(--accent1); border: 1px solid rgba(0,245,255,0.2); }
+  .badge-bug { background: rgba(255,60,60,0.1); color: #ff8080; border: 1px solid rgba(255,60,60,0.2); }
+  .badge-feature { background: rgba(0,255,136,0.1); color: var(--accent4); border: 1px solid rgba(0,255,136,0.2); }
+  .badge-done { background: rgba(150,150,150,0.1); color: #888; border: 1px solid rgba(150,150,150,0.2); }
+  .enhance-date { font-size: 0.75rem; color: var(--text2); }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 600px) {
+    .header { flex-direction: row; align-items: center; }
+  }
+</style>
+</head>
+<body class="neon">
+<div class="bg-effect"></div>
+<div class="grid-overlay"></div>
+
+<div id="root" style="min-height:100vh;background:#050510;"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'gamesroom_v2';
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    return d ? JSON.parse(d) : null;
+  } catch { return null; }
+}
+function saveData(d) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+}
+
+const DEFAULT_GAMES = [
+  { id: 'pool', name: 'Pool', icon: '🎱', category: 'Table Sports', color: '#00f5ff', maxPlayers: 4 },
+  { id: 'darts', name: 'Darts', icon: '🎯', category: 'Precision', color: '#ff00e5', maxPlayers: 8 },
+  { id: 'xbox', name: 'Xbox', icon: '🎮', category: 'Console', color: '#107c10', maxPlayers: 4 },
+  { id: 'risk', name: 'Risk', icon: '🗺️', category: 'Board Game', color: '#ff6b35', maxPlayers: 6 },
+  { id: 'snes', name: 'SNES', icon: '🕹️', category: 'Retro Console', color: '#ff6b35', maxPlayers: 4 },
+  { id: 'poker', name: 'Poker', icon: '🃏', category: 'Card Game', color: '#c9a84c', maxPlayers: 10 },
+];
+
+const AVATAR_COLORS = [
+  ['#00f5ff','#003344'],['#ff00e5','#330022'],['#ffdd00','#333300'],
+  ['#00ff88','#003322'],['#ff6b35','#331500'],['#c9a84c','#332200'],
+  ['#a855f7','#220033'],['#3b82f6','#001133'],['#ef4444','#330000'],['#10b981','#003322'],
+];
+
+function getInitials(name) {
+  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+}
+
+function Avatar({ player, size=42, className='', style={} }) {
+  const s = {
+    width: size, height: size,
+    borderRadius: '50%',
+    flexShrink: 0,
+    overflow: 'hidden',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontWeight: 700,
+    fontFamily: 'var(--header-font)',
+    fontSize: size * 0.38 + 'px',
+    border: '2px solid' + (player.avatarFg || 'var(--accent1)'),
+    background: player.avatarBg || 'var(--card2)',
+    color: player.avatarFg || 'var(--accent1)',
+    ...style,
+  };
+  return React.createElement('div', { className, style: s },
+    player.avatarPhoto
+      ? React.createElement('img', { src: player.avatarPhoto, alt: player.name, style: { width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%' } })
+      : getInitials(player.name)
+  );
+}
+
+// ── CONFETTI ─────────────────────────────────────────────────────────────────
+function Confetti() {
+  const pieces = Array.from({length: 50}, (_,i) => ({
+    id: i,
+    x: Math.random() * 100,
+    delay: Math.random() * 1.5,
+    color: ['#00f5ff','#ff00e5','#ffdd00','#00ff88','#ff6b35','#c9a84c'][Math.floor(Math.random()*6)],
+    size: 6 + Math.random() * 10,
+    duration: 1.5 + Math.random() * 1.5,
+  }));
+  return (
+    <div style={{position:'absolute',inset:0,overflow:'hidden',pointerEvents:'none'}}>
+      {pieces.map(p => (
+        <div key={p.id} className="confetti-piece" style={{
+          left: p.x + '%', top: '10%',
+          background: p.color,
+          width: p.size, height: p.size,
+          animationDelay: p.delay + 's',
+          animationDuration: p.duration + 's',
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+// ── CELEBRATION ───────────────────────────────────────────────────────────────
+function Celebration({ winners, gameName, onClose }) {
+  const audioRef = useRef(null);
+  useEffect(() => {
+    // Generate victory fanfare using Web Audio API
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      const times = [0, 0.15, 0.3, 0.45, 0.65, 0.8];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        osc.type = i < 3 ? 'square' : 'sine';
+        gain.gain.setValueAtTime(0, ctx.currentTime + times[i]);
+        gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + times[i] + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + times[i] + 0.4);
+        osc.start(ctx.currentTime + times[i]);
+        osc.stop(ctx.currentTime + times[i] + 0.4);
+      });
+      // Drum hits
+      [0, 0.5, 1].forEach(t => {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for(let j=0;j<d.length;j++) d[j] = (Math.random()*2-1) * Math.exp(-j/(ctx.sampleRate*0.05));
+        const src = ctx.createBufferSource();
+        const g = ctx.createGain();
+        src.buffer = buf; src.connect(g); g.connect(ctx.destination);
+        g.gain.value = 0.3;
+        src.start(ctx.currentTime + t);
+      });
+    } catch(e) {}
+    const timer = setTimeout(onClose, 4500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="celebration" onClick={onClose}>
+      <Confetti/>
+      <div className="celebration-content">
+        <div className="trophy-emoji">🏆</div>
+        <div style={{fontSize:'1rem',letterSpacing:'4px',textTransform:'uppercase',color:'var(--text2)',marginBottom:'8px'}}>{gameName}</div>
+        <h2 className="neon-flicker">WINNER!</h2>
+        {winners.map(w => (
+          <div key={w} className="celebration-winner">{w}</div>
+        ))}
+        <div style={{marginTop:'20px',fontSize:'0.8rem',color:'var(--text2)',letterSpacing:'2px'}}>TAP TO CONTINUE</div>
+      </div>
+    </div>
+  );
+}
+
+// ── MAIN APP ──────────────────────────────────────────────────────────────────
+function App() {
+  const [theme, setTheme] = useState('neon');
+  const [tab, setTab] = useState('dashboard');
+  const [data, setData] = useState(() => {
+    const saved = loadData();
+    if (saved) return { enhancements: [], ...saved };
+    return {
+      players: [],
+      games: DEFAULT_GAMES,
+      matches: [],
+      enhancements: [],
+    };
+  });
+  const [celebration, setCelebration] = useState(null);
+  const [dialog, setDialog] = useState(null);
+  const [newPlayerName, setNewPlayerName] = useState('');
+  const [avatarMode, setAvatarMode] = useState('initials'); // 'initials' | 'photo'
+  const [capturedPhoto, setCapturedPhoto] = useState(null);
+
+  const [newGameData, setNewGameData] = useState({ name:'', icon:'🎲', category:'Board Game', maxPlayers:4 });
+  const [matchState, setMatchState] = useState({ gameId:'', players:[], winners:[] });
+  const [leaderboardGame, setLeaderboardGame] = useState('all');
+  const [gameDetail, setGameDetail] = useState(null); // game id when viewing a game
+
+  // Admin
+  const ADMIN_PIN = '1234';
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [pinEntry, setPinEntry] = useState('');
+  const [pinError, setPinError] = useState(false);
+  const [editingMatch, setEditingMatch] = useState(null);
+  const [editingPlayer, setEditingPlayer] = useState(null);
+  const [adminTab, setAdminTab] = useState('matches');
+
+  // Enhancements
+  const [enhanceForm, setEnhanceForm] = useState({ title:'', desc:'', type:'idea', submitter:'' });
+  const [enhanceFilter, setEnhanceFilter] = useState('all');
+
+  useEffect(() => {
+    document.body.className = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    saveData(data);
+  }, [data]);
+
+  // ── HELPERS ─────────────────────────────────────────────────────────────────
+
+  // Resize a base64 image to max 300x300 before storing (keeps localStorage small)
+  function resizePhoto(dataUrl, callback) {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 300;
+      let w = img.width, h = img.height;
+      // crop to square from centre first
+      const minSide = Math.min(w, h);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(minSide, MAX);
+      canvas.height = Math.min(minSide, MAX);
+      const scale = canvas.width / minSide;
+      const sx = (w - minSide) / 2;
+      const sy = (h - minSide) / 2;
+      canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => callback(null);
+    img.src = dataUrl;
+  }
+
+  function addPlayer() {
+    const name = newPlayerName.trim();
+    if (!name) return;
+    const colorIdx = data.players.length % AVATAR_COLORS.length;
+    const [fg, bg] = AVATAR_COLORS[colorIdx];
+    const hasPhoto = (avatarMode === 'camera' || avatarMode === 'upload') && capturedPhoto;
+
+    const saveWithPhoto = (photo) => {
+      try {
+        setData(d => ({...d, players: [...d.players, {
+          id: Date.now().toString(),
+          name,
+          avatarFg: fg,
+          avatarBg: bg,
+          avatarPhoto: photo || null,
+          createdAt: new Date().toISOString(),
+        }]}));
+      } catch(e) {
+        // localStorage full — save without photo
+        setData(d => ({...d, players: [...d.players, {
+          id: Date.now().toString(),
+          name,
+          avatarFg: fg,
+          avatarBg: bg,
+          avatarPhoto: null,
+          createdAt: new Date().toISOString(),
+        }]}));
+        alert('Photo could not be saved (storage full) — player added with initials instead.');
+      }
+      setNewPlayerName('');
+      setCapturedPhoto(null);
+      setAvatarMode('initials');
+      setDialog(null);
+    };
+
+    if (hasPhoto) {
+      resizePhoto(capturedPhoto, saveWithPhoto);
+    } else {
+      saveWithPhoto(null);
+    }
+  }
+
+
+
+  function openGame(gameId) {
+    setGameDetail(gameId);
+    setMatchState({ gameId, players:[], winners:[] });
+  }
+
+  function addGame() {
+    const { name, icon, category, maxPlayers } = newGameData;
+    if (!name.trim()) return;
+    setData(d => ({...d, games: [...d.games, {
+      id: Date.now().toString(),
+      name: name.trim(),
+      icon: icon || '🎲',
+      category,
+      maxPlayers: parseInt(maxPlayers) || 4,
+      color: '#00f5ff',
+    }]}));
+    setNewGameData({ name:'', icon:'🎲', category:'Board Game', maxPlayers:4 });
+    setDialog(null);
+  }
+
+  function recordMatch() {
+    const { gameId, players, winners } = matchState;
+    if (!gameId || players.length < 2 || winners.length === 0) return;
+    const game = data.games.find(g => g.id === gameId);
+    const winnerNames = data.players.filter(p => winners.includes(p.id)).map(p => p.name);
+    const match = {
+      id: Date.now().toString(),
+      gameId,
+      gameName: game?.name || '',
+      gameIcon: game?.icon || '🎮',
+      playerIds: players,
+      winnerIds: winners,
+      date: new Date().toISOString(),
+    };
+    setData(d => ({...d, matches: [match, ...d.matches]}));
+    setMatchState({ gameId:'', players:[], winners:[] });
+    setDialog(null);
+    setCelebration({ winners: winnerNames, gameName: game?.name || '' });
+  }
+
+  function deletePlayer(id) {
+    setData(d => ({...d, players: d.players.filter(p => p.id !== id)}));
+  }
+
+  function deleteGame(id) {
+    setData(d => ({...d, games: d.games.filter(g => g.id !== id)}));
+  }
+
+  // ── ADMIN HELPERS ────────────────────────────────────────────────────────────
+  function tryPin(pin) {
+    if (pin === ADMIN_PIN) {
+      setAdminUnlocked(true);
+      setPinError(false);
+      setPinEntry('');
+    } else if (pin.length === 4) {
+      setPinError(true);
+      setPinEntry('');
+      setTimeout(() => setPinError(false), 1200);
+    }
+  }
+
+  function handlePinKey(digit) {
+    const next = pinEntry + digit;
+    setPinEntry(next);
+    if (next.length === 4) tryPin(next);
+  }
+
+  function deleteMatch(id) {
+    setData(d => ({...d, matches: d.matches.filter(m => m.id !== id)}));
+  }
+
+  function saveEditMatch(updated) {
+    setData(d => ({...d, matches: d.matches.map(m => m.id === updated.id ? updated : m)}));
+    setEditingMatch(null);
+  }
+
+  function saveEditPlayer(updated) {
+    setData(d => ({...d, players: d.players.map(p => p.id === updated.id ? updated : p)}));
+    setEditingPlayer(null);
+  }
+
+  function resetAllData() {
+    if (!window.confirm('⚠️ This will delete ALL match history. Players and games are kept. Are you sure?')) return;
+    setData(d => ({...d, matches: []}));
+  }
+
+  // ── ENHANCEMENT HELPERS ──────────────────────────────────────────────────────
+  function submitEnhancement() {
+    const { title, desc, type, submitter } = enhanceForm;
+    if (!title.trim()) return;
+    const item = {
+      id: Date.now().toString(),
+      title: title.trim(),
+      desc: desc.trim(),
+      type,
+      submitter: submitter.trim() || 'Anonymous',
+      votes: 0,
+      status: 'open',
+      date: new Date().toISOString(),
+    };
+    setData(d => ({...d, enhancements: [item, ...(d.enhancements||[])]}));
+    setEnhanceForm({ title:'', desc:'', type:'idea', submitter:'' });
+  }
+
+  function voteEnhancement(id, dir) {
+    setData(d => ({...d, enhancements: (d.enhancements||[]).map(e =>
+      e.id === id ? {...e, votes: Math.max(0, e.votes + dir)} : e
+    )}));
+  }
+
+  function markEnhancementDone(id) {
+    setData(d => ({...d, enhancements: (d.enhancements||[]).map(e =>
+      e.id === id ? {...e, status: e.status === 'done' ? 'open' : 'done'} : e
+    )}));
+  }
+
+  function deleteEnhancement(id) {
+    setData(d => ({...d, enhancements: (d.enhancements||[]).filter(e => e.id !== id)}));
+  }
+
+  // ── STATS ────────────────────────────────────────────────────────────────────
+  function getPlayerStats(playerId, gameId = 'all') {
+    const matches = gameId === 'all'
+      ? data.matches.filter(m => m.playerIds.includes(playerId))
+      : data.matches.filter(m => m.gameId === gameId && m.playerIds.includes(playerId));
+    const wins = matches.filter(m => m.winnerIds.includes(playerId)).length;
+    return { played: matches.length, wins, winRate: matches.length ? Math.round(wins/matches.length*100) : 0 };
+  }
+
+  function getLeaderboard(gameId = 'all') {
+    return data.players.map(p => ({
+      ...p,
+      ...getPlayerStats(p.id, gameId),
+    })).sort((a,b) => b.wins - a.wins || b.winRate - a.winRate);
+  }
+
+  function getGameStats(gameId) {
+    const matches = data.matches.filter(m => m.gameId === gameId);
+    return { played: matches.length };
+  }
+
+  const totalMatches = data.matches.length;
+  const totalPlayers = data.players.length;
+  const totalGames = data.games.length;
+  const mostPlayedGame = data.games.map(g => ({...g, played: getGameStats(g.id).played})).sort((a,b) => b.played - a.played)[0];
+  const topPlayer = getLeaderboard()[0];
+
+  // ── RENDER ───────────────────────────────────────────────────────────────────
+  return (
+    <div className="app-wrapper">
+      <div className="content">
+        {/* HEADER */}
+        <header className="header">
+          <div className="logo-area">
+            <h1 className="neon-flicker">GAMES ROOM HQ</h1>
+            <p>Championship Scoreboard</p>
+          </div>
+          <div className="theme-toggle">
+            <button className={`theme-btn ${theme === 'neon' ? 'active' : 'inactive'}`} onClick={() => setTheme('neon')}>⚡ Arcade</button>
+            <button className={`theme-btn ${theme === 'lounge' ? 'active' : 'inactive'}`} onClick={() => setTheme('lounge')}>🥃 Lounge</button>
+          </div>
+        </header>
+
+        {/* NAV — scrollable single-row tab bar */}
+        <nav className="nav-bar">
+          {[
+            { id:'dashboard', icon:'📊', label:'Home' },
+            { id:'leaderboard', icon:'🏆', label:'Board' },
+            { id:'games', icon:'🎮', label:'Games' },
+            { id:'players', icon:'👥', label:'Players' },
+            { id:'matches', icon:'⚔️', label:'Matches' },
+            { id:'enhancements', icon:'💡', label:'Ideas' },
+            { id:'admin', icon:'🔐', label:'Admin' },
+          ].map(t => (
+            <button key={t.id} className={"nav-tab " + (tab === t.id ? 'active' : '')} onClick={() => { setTab(t.id); setGameDetail(null); }}>
+              <span className="nav-tab-icon">{t.icon}</span>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* ── DASHBOARD ── */}
+        {tab === 'dashboard' && (
+          <div>
+            {/* Hero banner */}
+            <div className="dash-hero">
+              <div className="dash-hero-glow"/>
+              {topPlayer && topPlayer.wins > 0 ? (
+                <div style={{display:'flex',alignItems:'center',gap:'16px'}}>
+                  <Avatar player={topPlayer} size={64} style={{border:'3px solid var(--accent1)',flexShrink:0}}/>
+                  <div>
+                    <div className="dash-hero-label">🏆 Current Champion</div>
+                    <div className="dash-hero-title">{topPlayer.name}</div>
+                    <div className="dash-hero-sub">{topPlayer.wins} wins · {topPlayer.winRate}% win rate</div>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div className="dash-hero-label">Welcome to</div>
+                  <div className="dash-hero-title">Games Room HQ</div>
+                  <div className="dash-hero-sub">Record your first match to crown a champion</div>
+                </div>
+              )}
+            </div>
+
+            {/* BIG START BUTTON */}
+            <button className="start-game-btn" onClick={() => setTab('games')}>
+              <div className="btn-pulse"/>
+              <span className="btn-icon">🎮</span>
+              Start New Game
+            </button>
+
+            {/* Stats row */}
+            <div className="dash-stats-row">
+              <div className="dash-stat-box">
+                <div className="dash-stat-val">{totalMatches}</div>
+                <div className="dash-stat-lbl">Matches</div>
+              </div>
+              <div className="dash-stat-box">
+                <div className="dash-stat-val">{totalPlayers}</div>
+                <div className="dash-stat-lbl">Players</div>
+              </div>
+              <div className="dash-stat-box">
+                <div className="dash-stat-val">{totalGames}</div>
+                <div className="dash-stat-lbl">Games</div>
+              </div>
+            </div>
+
+            {/* Quick play */}
+            <div className="dash-section-title">Quick Play</div>
+            <div className="dash-game-pills">
+              {data.games.map(g => (
+                <div key={g.id} className="dash-game-pill"
+                  onClick={() => { setTab('games'); openGame(g.id); }}>
+                  <span>{g.icon}</span> {g.name}
+                </div>
+              ))}
+            </div>
+
+            {/* Recent matches */}
+            <div className="dash-section-title">Recent Matches</div>
+            {data.matches.length === 0 ? (
+              <div className="empty-state" style={{padding:'30px 0'}}>
+                <div className="emoji">🎮</div>
+                <p style={{marginBottom:'16px'}}>No matches yet — tap a game above to start!</p>
+              </div>
+            ) : data.matches.slice(0,6).map(m => {
+              const winners = data.players.filter(p => m.winnerIds.includes(p.id)).map(p => p.name).join(', ');
+              const players = data.players.filter(p => m.playerIds.includes(p.id)).map(p => p.name).join(' vs ');
+              return (
+                <div key={m.id} className="dash-match-row">
+                  <span className="dash-match-icon">{m.gameIcon}</span>
+                  <div className="dash-match-body">
+                    <div className="dash-match-game">{m.gameName}</div>
+                    <div className="dash-match-players">{players}</div>
+                  </div>
+                  <span className="dash-winner-pill">🏆 {winners}</span>
+                  <span className="dash-match-date">{new Date(m.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── LEADERBOARD ── */}
+        {tab === 'leaderboard' && (
+          <div>
+            {/* Game filter */}
+            <div className="lb-filter-row">
+              <button className={"lb-filter-btn " + (leaderboardGame==='all'?'active':'')} onClick={() => setLeaderboardGame('all')}>
+                🏅 All Games
+              </button>
+              {data.games.filter(g => getGameStats(g.id).played > 0).map(g => (
+                <button key={g.id} className={"lb-filter-btn " + (leaderboardGame===g.id?'active':'')} onClick={() => setLeaderboardGame(g.id)}>
+                  {g.icon} {g.name}
+                </button>
+              ))}
+            </div>
+
+            {data.players.length === 0 ? (
+              <div className="empty-state">
+                <div className="emoji">👥</div>
+                <p style={{marginBottom:'16px'}}>Add players to see the leaderboard.</p>
+                <button className="btn btn-primary" onClick={() => setDialog('newPlayer')}>Add Player</button>
+              </div>
+            ) : (() => {
+              const lb = getLeaderboard(leaderboardGame);
+              const [p1, p2, p3] = lb;
+              const rest = lb.slice(3);
+              const activeName = leaderboardGame === 'all' ? 'Overall' : (data.games.find(g=>g.id===leaderboardGame)?.name || '');
+              return (
+                <div>
+                  {/* Podium — only show if top 3 have wins */}
+                  {p1 && p1.wins > 0 && (
+                    <div>
+                      <div className="dash-section-title" style={{marginBottom:'0'}}>{activeName} Podium</div>
+                      <div className="lb-podium">
+                        {/* 2nd */}
+                        {p2 && p2.wins > 0 && (
+                          <div className="podium-slot second">
+                            <div className="podium-avatar-wrap">
+                              <Avatar player={p2} size={56} style={{border:'3px solid #c0c0c0', boxShadow:'0 0 16px rgba(192,192,192,0.3)'}}/>
+                            </div>
+                            <div className="podium-name">{p2.name}</div>
+                            <div className="podium-wins silver">{p2.wins}</div>
+                            <div className="podium-wins-label">wins</div>
+                            <div className="podium-block second">2</div>
+                          </div>
+                        )}
+                        {/* 1st */}
+                        <div className="podium-slot first">
+                          <div className="podium-avatar-wrap">
+                            <span className="podium-crown">👑</span>
+                            <Avatar player={p1} size={72} style={{border:'3px solid #ffd700', boxShadow:'0 0 24px rgba(255,215,0,0.4)'}}/>
+                          </div>
+                          <div className="podium-name" style={{color:'#ffd700'}}>{p1.name}</div>
+                          <div className="podium-wins gold">{p1.wins}</div>
+                          <div className="podium-wins-label">wins</div>
+                          <div className="podium-block first">1</div>
+                        </div>
+                        {/* 3rd */}
+                        {p3 && p3.wins > 0 && (
+                          <div className="podium-slot third">
+                            <div className="podium-avatar-wrap">
+                              <Avatar player={p3} size={48} style={{border:'3px solid #cd7f32', boxShadow:'0 0 12px rgba(205,127,50,0.3)'}}/>
+                            </div>
+                            <div className="podium-name">{p3.name}</div>
+                            <div className="podium-wins bronze">{p3.wins}</div>
+                            <div className="podium-wins-label">wins</div>
+                            <div className="podium-block third">3</div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Full rankings table */}
+                  <div className="dash-section-title" style={{marginTop:'8px'}}>Full Rankings</div>
+                  {lb.map((p, i) => {
+                    const streak = data.matches
+                      .filter(m => m.playerIds.includes(p.id))
+                      .slice(0, 5)
+                      .reduce((acc, m) => {
+                        if (acc.done) return acc;
+                        if (m.winnerIds.includes(p.id)) return {...acc, count: acc.count+1};
+                        return {...acc, done: true};
+                      }, {count:0, done:false}).count;
+                    return (
+                      <div key={p.id} className="lb-table-row">
+                        <div className="lb-pos" style={{color: i===0?'#ffd700':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text2)'}}>
+                          {i===0?'①':i===1?'②':i===2?'③':i+1}
+                        </div>
+                        <Avatar player={p} size={44} style={{border:'2px solid '+(i===0?'#ffd700':i===1?'#c0c0c0':i===2?'#cd7f32':p.avatarFg), flexShrink:0}}/>
+                        <div className="lb-player-info">
+                          <div className="lb-player-name">
+                            {p.name}
+                            {streak >= 3 && <span className="lb-streak">🔥 {streak}</span>}
+                          </div>
+                          <div className="lb-player-sub">{p.played} played · {p.winRate}% win rate</div>
+                        </div>
+                        <div>
+                          <div className="lb-win-count">{p.wins}</div>
+                          <div className="lb-win-label">wins</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* ── GAMES ── */}
+        {tab === 'games' && !gameDetail && (
+          <div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',marginBottom:'24px',flexWrap:'wrap',gap:'12px'}}>
+              <div>
+                <div className="section-title">Games</div>
+                <div className="section-sub">Tap a game to play</div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setDialog('newGame')}>＋ Add Game</button>
+            </div>
+            <div className="games-grid">
+              {data.games.map(g => {
+                const stats = getGameStats(g.id);
+                const topWinner = getLeaderboard(g.id)[0];
+                return (
+                  <div key={g.id} className="game-card" style={{cursor:'pointer'}} onClick={() => openGame(g.id)}>
+                    <span className="game-icon">{g.icon}</span>
+                    <div className="game-name">{g.name}</div>
+                    <div className="game-category">{g.category} · up to {g.maxPlayers} players</div>
+                    <div className="game-stats" style={{marginBottom:'14px'}}>
+                      <span className="game-stat">Matches: <span>{stats.played}</span></span>
+                      {topWinner && topWinner.wins > 0 && (
+                        <span className="game-stat">👑 <span>{topWinner.name}</span></span>
+                      )}
+                    </div>
+                    <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+                      <button className="btn btn-primary btn-sm" style={{flex:1}}
+                        onClick={e => { e.stopPropagation(); openGame(g.id); }}>
+                        ▶ Play
+                      </button>
+                      <button className="btn btn-danger btn-sm"
+                        onClick={e => { e.stopPropagation(); if(window.confirm('Remove ' + g.name + '?')) deleteGame(g.id); }}>
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── GAME DETAIL / PLAY SCREEN ── */}
+        {tab === 'games' && gameDetail && (() => {
+          const g = data.games.find(x => x.id === gameDetail);
+          if (!g) { setGameDetail(null); return null; }
+          const gameMatches = data.matches.filter(m => m.gameId === gameDetail);
+          const lb = getLeaderboard(gameDetail).filter(p => p.played > 0);
+          const canRecord = matchState.players.length >= 2 && matchState.winners.length > 0;
+
+          function recordGameMatch() {
+            const winnerNames = data.players.filter(p => matchState.winners.includes(p.id)).map(p => p.name);
+            const match = {
+              id: Date.now().toString(),
+              gameId: g.id,
+              gameName: g.name,
+              gameIcon: g.icon,
+              playerIds: matchState.players,
+              winnerIds: matchState.winners,
+              date: new Date().toISOString(),
+            };
+            setData(d => ({...d, matches: [match, ...d.matches]}));
+            setMatchState({ gameId: g.id, players:[], winners:[] });
+            setCelebration({ winners: winnerNames, gameName: g.name });
+          }
+
+          return (
+            <div>
+              {/* Header */}
+              <div className="play-header">
+                <button className="back-btn" onClick={() => { setGameDetail(null); setMatchState({gameId:'',players:[],winners:[]}); }}>
+                  ← Back
+                </button>
+                <div>
+                  <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
+                    <span className="play-game-icon">{g.icon}</span>
+                    <div>
+                      <div className="play-game-name">{g.name}</div>
+                      <div className="play-game-cat">{g.category} · up to {g.maxPlayers} players</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick stats */}
+              <div className="game-stat-mini">
+                <div className="game-stat-mini-item">
+                  <div className="game-stat-mini-val">{gameMatches.length}</div>
+                  <div className="game-stat-mini-label">Matches</div>
+                </div>
+                {lb[0] && (
+                  <div className="game-stat-mini-item">
+                    <div className="game-stat-mini-val" style={{fontSize:'1.2rem',paddingTop:'4px'}}>{lb[0].name}</div>
+                    <div className="game-stat-mini-label">🏆 Champion · {lb[0].wins} wins</div>
+                  </div>
+                )}
+              </div>
+
+              {/* ── STEP 1: Who's playing ── */}
+              <div className="card">
+                <div className="play-step-label"><span className="step-num">1</span> Who's playing?</div>
+                {data.players.length === 0 ? (
+                  <div className="empty-state" style={{padding:'20px 0'}}>
+                    <p style={{marginBottom:'12px'}}>No players yet!</p>
+                    <button className="btn btn-primary btn-sm" onClick={() => setDialog('newPlayer')}>Add Players</button>
+                  </div>
+                ) : (
+                  <div className="player-select-grid">
+                    {data.players.map(p => {
+                      const inGame = matchState.players.includes(p.id);
+                      return (
+                        <div key={p.id}
+                          className={"player-select-card " + (inGame ? 'in-game' : '')}
+                          onClick={() => setMatchState(s => {
+                            const newP = inGame ? s.players.filter(x=>x!==p.id) : [...s.players, p.id];
+                            return {...s, players: newP, winners: s.winners.filter(x=>newP.includes(x))};
+                          })}>
+                          {inGame && <span className="player-check">✓</span>}
+                          <Avatar player={p} size={52} style={{margin:'0 auto', border:'2px solid '+(inGame?'var(--accent1)':p.avatarFg)}}/>
+                          <div className="player-select-name">{p.name}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* ── STEP 2: Who won ── */}
+              {matchState.players.length >= 2 && (
+                <div className="card">
+                  <div className="play-step-label"><span className="step-num">2</span> Who won?</div>
+                  <div className="player-select-grid">
+                    {matchState.players.map(pid => {
+                      const p = data.players.find(x => x.id === pid);
+                      if (!p) return null;
+                      const isWinner = matchState.winners.includes(pid);
+                      return (
+                        <div key={pid}
+                          className={"player-select-card in-game " + (isWinner ? 'is-winner' : '')}
+                          onClick={() => setMatchState(s => {
+                            const inW = s.winners.includes(pid);
+                            return {...s, winners: inW ? s.winners.filter(x=>x!==pid) : [...s.winners, pid]};
+                          })}>
+                          {isWinner && <span className="winner-crown">👑</span>}
+                          <Avatar player={p} size={52} style={{margin:'0 auto', border:'2px solid '+(isWinner?'#ffd700':'var(--accent1)')}}/>
+                          <div className="player-select-name" style={{color: isWinner?'#ffd700':'var(--text)'}}>{p.name}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button className="btn btn-primary record-btn"
+                    disabled={!canRecord}
+                    style={{opacity: canRecord ? 1 : 0.35}}
+                    onClick={recordGameMatch}>
+                    🏆 Record Result
+                  </button>
+                </div>
+              )}
+
+              {/* ── Recent matches for this game ── */}
+              {gameMatches.length > 0 && (
+                <div className="card">
+                  <div className="card-title">📋 Recent {g.name} Matches</div>
+                  {gameMatches.slice(0,6).map(m => {
+                    const winners = data.players.filter(p => m.winnerIds.includes(p.id)).map(p => p.name).join(', ');
+                    const players = data.players.filter(p => m.playerIds.includes(p.id)).map(p => p.name).join(' vs ');
+                    return (
+                      <div key={m.id} className="game-history-item">
+                        <div style={{flex:1}}>
+                          <div style={{fontSize:'0.85rem',color:'var(--text2)'}}>{players}</div>
+                        </div>
+                        <span className="match-winner-badge">🏆 {winners}</span>
+                        <span className="match-date">{new Date(m.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* ── Game leaderboard ── */}
+              {lb.length > 0 && (
+                <div className="card">
+                  <div className="card-title">🏆 {g.name} Rankings</div>
+                  {lb.map((p, i) => (
+                    <div key={p.id} className="lb-row">
+                      <span className={"lb-rank " + (i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'')}>
+                        {i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}
+                      </span>
+                      <Avatar player={p} size={40} style={{border:'2px solid '+p.avatarFg}}/>
+                      <div className="lb-name">{p.name}</div>
+                      <div>
+                        <div className="lb-wins">{p.wins}</div>
+                        <div className="lb-meta">{p.winRate}% win rate</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* ── PLAYERS ── */}
+        {tab === 'players' && (
+          <div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',marginBottom:'24px',flexWrap:'wrap',gap:'12px'}}>
+              <div>
+                <div className="section-title">Players</div>
+                <div className="section-sub">{data.players.length} registered players</div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setDialog('newPlayer')}>＋ Add Player</button>
+            </div>
+            {data.players.length === 0 ? (
+              <div className="empty-state">
+                <div className="emoji">👤</div>
+                <p>No players yet. Add your first player!</p>
+                <button className="btn btn-primary" style={{marginTop:'16px'}} onClick={() => setDialog('newPlayer')}>Add Player</button>
+              </div>
+            ) : (
+              <div className="players-grid">
+                {data.players.map(p => {
+                  const stats = getPlayerStats(p.id);
+                  return (
+                    <div key={p.id} className="player-card">
+                      <Avatar player={p} size={60} style={{margin:'0 auto 12px',border:'2px solid '+p.avatarFg}}/>
+                      <div className="player-card-name">{p.name}</div>
+                      <div className="player-card-stats">
+                        <div className="pstat"><div className="pstat-val">{stats.wins}</div><div className="pstat-label">Wins</div></div>
+                        <div className="pstat"><div className="pstat-val">{stats.played}</div><div className="pstat-label">Played</div></div>
+                        <div className="pstat"><div className="pstat-val">{stats.winRate}%</div><div className="pstat-label">Rate</div></div>
+                      </div>
+                      <button className="btn btn-danger btn-sm" style={{marginTop:'14px'}} onClick={() => deletePlayer(p.id)}>Remove</button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── MATCHES ── */}
+        {tab === 'matches' && (
+          <div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',marginBottom:'24px',flexWrap:'wrap',gap:'12px'}}>
+              <div>
+                <div className="section-title">Match History</div>
+                <div className="section-sub">{data.matches.length} matches recorded</div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setDialog('newMatch')}>＋ Record Match</button>
+            </div>
+            {data.matches.length === 0 ? (
+              <div className="empty-state">
+                <div className="emoji">⚔️</div>
+                <p>No matches yet!</p>
+                <button className="btn btn-primary" style={{marginTop:'16px'}} onClick={() => setDialog('newMatch')}>Record Match</button>
+              </div>
+            ) : data.matches.map(m => {
+              const winners = data.players.filter(p => m.winnerIds.includes(p.id)).map(p => p.name).join(', ');
+              const players = data.players.filter(p => m.playerIds.includes(p.id)).map(p => p.name).join(', ');
+              const date = new Date(m.date);
+              return (
+                <div key={m.id} className="match-item">
+                  <span className="match-game-icon">{m.gameIcon}</span>
+                  <div className="match-info">
+                    <div className="match-title">{m.gameName}</div>
+                    <div className="match-players">{players}</div>
+                  </div>
+                  <span className="match-winner-badge">🏆 {winners}</span>
+                  <span className="match-date">
+                    {date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'})}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {/* ── ENHANCEMENTS ── */}
+        {tab === 'enhancements' && (
+          <div>
+            <div className="section-title">💡 Ideas & Enhancements</div>
+            <div className="section-sub">Got an idea to improve the Games Room? Submit it and let everyone vote!</div>
+
+            {/* Submit form */}
+            <div className="card">
+              <div className="card-title">✏️ Submit an Idea</div>
+              <div className="enhance-form">
+                <div className="input-group" style={{marginBottom:0}}>
+                  <label className="input-label">Your Name (optional)</label>
+                  <input className="input" placeholder="e.g. Rich" value={enhanceForm.submitter}
+                    onChange={e => setEnhanceForm(f => ({...f, submitter: e.target.value}))}/>
+                </div>
+                <div className="input-group" style={{marginBottom:0}}>
+                  <label className="input-label">Title *</label>
+                  <input className="input" placeholder="Short summary of your idea..." value={enhanceForm.title}
+                    onChange={e => setEnhanceForm(f => ({...f, title: e.target.value}))}/>
+                </div>
+                <div className="input-group" style={{marginBottom:0}}>
+                  <label className="input-label">Description</label>
+                  <textarea className="input" rows="3" placeholder="More details..." value={enhanceForm.desc}
+                    onChange={e => setEnhanceForm(f => ({...f, desc: e.target.value}))}
+                    style={{resize:'vertical'}}/>
+                </div>
+                <div className="input-group" style={{marginBottom:0}}>
+                  <label className="input-label">Type</label>
+                  <select className="input" value={enhanceForm.type} onChange={e => setEnhanceForm(f => ({...f, type: e.target.value}))}>
+                    <option value="idea">💡 Idea</option>
+                    <option value="feature">⚡ Feature Request</option>
+                    <option value="bug">🐛 Bug / Issue</option>
+                  </select>
+                </div>
+                <button className="btn btn-primary" style={{justifySelf:'start'}}
+                  disabled={!enhanceForm.title.trim()}
+                  style={{opacity: enhanceForm.title.trim() ? 1 : 0.4}}
+                  onClick={submitEnhancement}>
+                  🚀 Submit
+                </button>
+              </div>
+            </div>
+
+            {/* Filter */}
+            <div className="filter-row">
+              {['all','idea','feature','bug','done'].map(f => (
+                <button key={f} className={`tab ${enhanceFilter===f?'active':''}`} onClick={() => setEnhanceFilter(f)}>
+                  {f==='all'?'All':f==='idea'?'💡 Ideas':f==='feature'?'⚡ Features':f==='bug'?'🐛 Bugs':'✅ Done'}
+                  <span style={{marginLeft:'6px',opacity:0.6,fontSize:'0.75rem'}}>
+                    {f==='all' ? (data.enhancements||[]).length
+                      : f==='done' ? (data.enhancements||[]).filter(e=>e.status==='done').length
+                      : (data.enhancements||[]).filter(e=>e.type===f&&e.status!=='done').length}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* List */}
+            {(data.enhancements||[]).length === 0 ? (
+              <div className="empty-state">
+                <div className="emoji">💡</div>
+                <p>No ideas yet — be the first to submit one!</p>
+              </div>
+            ) : (
+              [...(data.enhancements||[])]
+                .filter(e => enhanceFilter === 'all' ? true : enhanceFilter === 'done' ? e.status==='done' : e.type === enhanceFilter && e.status!=='done')
+                .sort((a,b) => b.votes - a.votes)
+                .map(e => (
+                <div key={e.id} className={`enhance-row ${e.status==='done'?'done':''}`}>
+                  <div className="enhance-votes">
+                    <button className="vote-btn" onClick={() => voteEnhancement(e.id, 1)}>▲</button>
+                    <div className="vote-count">{e.votes}</div>
+                    <button className="vote-btn" onClick={() => voteEnhancement(e.id, -1)}>▼</button>
+                  </div>
+                  <div className="enhance-body">
+                    <div className="enhance-title" style={{textDecoration:e.status==='done'?'line-through':''}}>{e.title}</div>
+                    {e.desc && <div className="enhance-desc">{e.desc}</div>}
+                    <div className="enhance-meta">
+                      <span className={`enhance-badge ${e.status==='done'?'badge-done':e.type==='bug'?'badge-bug':e.type==='feature'?'badge-feature':'badge-idea'}`}>
+                        {e.status==='done'?'✅ Done':e.type==='idea'?'💡 Idea':e.type==='feature'?'⚡ Feature':'🐛 Bug'}
+                      </span>
+                      <span className="enhance-date">by {e.submitter} · {new Date(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* ── ADMIN ── */}
+        {tab === 'admin' && (
+          <div>
+            <div className="section-title">🔐 Admin Panel</div>
+            <div className="section-sub">Manage scores, edit records, and configure the app</div>
+
+            {!adminUnlocked ? (
+              <div className="card">
+                <div className="admin-locked">
+                  <div className={`lock-icon ${pinError?'':''}` }>
+                    {pinError ? '❌' : '🔐'}
+                  </div>
+                  <div style={{fontFamily:'var(--display-font)',fontSize:'1.8rem',letterSpacing:'3px',marginBottom:'8px',color: pinError?'#ff6060':'var(--accent1)'}}>
+                    {pinError ? 'WRONG PIN' : 'ENTER PIN'}
+                  </div>
+                  <div style={{color:'var(--text2)',fontSize:'0.85rem',marginBottom:'20px'}}>Default PIN: 1234</div>
+                  <div className="pin-dots">
+                    {[0,1,2,3].map(i => (
+                      <div key={i} className={`pin-dot ${pinEntry.length > i ? 'filled' : ''}`}/>
+                    ))}
+                  </div>
+                  {/* Numpad */}
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px',maxWidth:'260px',margin:'0 auto'}}>
+                    {[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map((k,i) => (
+                      <button key={i} onClick={() => {
+                        if (k === '⌫') { setPinEntry(p => p.slice(0,-1)); }
+                        else if (k !== '') handlePinKey(String(k));
+                      }}
+                      style={{
+                        padding:'16px',
+                        background: k===''?'transparent':'var(--card2)',
+                        border: k===''?'none':'1px solid var(--border)',
+                        borderRadius:'10px',
+                        color:'var(--text)',
+                        fontSize:'1.3rem',
+                        fontFamily:'var(--display-font)',
+                        letterSpacing:'2px',
+                        cursor: k===''?'default':'pointer',
+                        transition:'all 0.15s',
+                      }}>
+                        {k}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'20px',flexWrap:'wrap',gap:'10px'}}>
+                  <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+                    {[{id:'matches',label:'⚔️ Matches'},{id:'players',label:'👥 Players'},{id:'danger',label:'⚠️ Danger Zone'}].map(t => (
+                      <button key={t.id} className={`tab ${adminTab===t.id?'active':''}`} onClick={() => setAdminTab(t.id)}>{t.label}</button>
+                    ))}
+                  </div>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setAdminUnlocked(false)}>🔒 Lock</button>
+                </div>
+
+                {/* ADMIN: MATCHES */}
+                {adminTab === 'matches' && (
+                  <div className="admin-section">
+                    <div className="admin-warning">⚠️ Changes here directly affect leaderboard scores.</div>
+                    {data.matches.length === 0 ? (
+                      <div className="empty-state"><div className="emoji">⚔️</div><p>No matches recorded yet.</p></div>
+                    ) : data.matches.map(m => {
+                      const winners = data.players.filter(p => m.winnerIds.includes(p.id)).map(p => p.name).join(', ');
+                      const players = data.players.filter(p => m.playerIds.includes(p.id)).map(p => p.name).join(', ');
+                      return (
+                        <div key={m.id} className="edit-match-row">
+                          <span style={{fontSize:'1.4rem'}}>{m.gameIcon}</span>
+                          <div className="edit-match-info">
+                            <div style={{fontWeight:600}}>{m.gameName}</div>
+                            <div style={{fontSize:'0.8rem',color:'var(--text2)',marginTop:'2px'}}>{players}</div>
+                            <div style={{fontSize:'0.8rem',color:'var(--accent4)',marginTop:'2px'}}>🏆 {winners}</div>
+                            <div style={{fontSize:'0.75rem',color:'var(--text2)',marginTop:'2px'}}>{new Date(m.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
+                          </div>
+                          <div className="edit-match-actions">
+                            <button className="btn btn-edit btn-sm" onClick={() => setEditingMatch({...m})}>✏️ Edit</button>
+                            <button className="btn btn-danger btn-sm" onClick={() => { if(window.confirm('Delete this match?')) deleteMatch(m.id); }}>🗑️</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ADMIN: PLAYERS */}
+                {adminTab === 'players' && (
+                  <div className="admin-section">
+                    {data.players.length === 0 ? (
+                      <div className="empty-state"><div className="emoji">👥</div><p>No players yet.</p></div>
+                    ) : data.players.map(p => {
+                      const stats = getPlayerStats(p.id);
+                      return (
+                        <div key={p.id} className="edit-match-row">
+                          <Avatar player={p} size={42} style={{flexShrink:0, border:'2px solid '+p.avatarFg}}/>
+                          <div className="edit-match-info">
+                            <div style={{fontWeight:600,fontSize:'1.05rem'}}>{p.name}</div>
+                            <div style={{fontSize:'0.8rem',color:'var(--text2)',marginTop:'2px'}}>{stats.wins} wins · {stats.played} played · {stats.winRate}% rate</div>
+                          </div>
+                          <div className="edit-match-actions">
+                            <button className="btn btn-edit btn-sm" onClick={() => setEditingPlayer({...p})}>✏️ Rename</button>
+                            <button className="btn btn-danger btn-sm" onClick={() => { if(window.confirm(`Remove ${p.name}? Their match records remain.`)) deletePlayer(p.id); }}>🗑️</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ADMIN: DANGER ZONE */}
+                {adminTab === 'danger' && (
+                  <div className="admin-section">
+                    <div className="admin-warning">⚠️ These actions cannot be undone. Be careful!</div>
+                    <div className="card" style={{borderColor:'rgba(255,60,60,0.3)'}}>
+                      <div className="card-title" style={{color:'#ff8080'}}>🗑️ Clear All Match History</div>
+                      <p style={{color:'var(--text2)',fontSize:'0.9rem',marginBottom:'16px'}}>Removes all {data.matches.length} matches. Players and games are kept. Leaderboard resets to zero.</p>
+                      <button className="btn btn-danger" onClick={resetAllData}>Clear All Matches</button>
+                    </div>
+                    <div className="card" style={{borderColor:'rgba(255,60,60,0.3)',marginTop:'16px'}}>
+                      <div className="card-title" style={{color:'#ff8080'}}>💾 Export Data</div>
+                      <p style={{color:'var(--text2)',fontSize:'0.9rem',marginBottom:'16px'}}>Download a backup of all your data as JSON.</p>
+                      <button className="btn btn-secondary" onClick={() => {
+                        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+                        const a = document.createElement('a');
+                        a.href = URL.createObjectURL(blob);
+                        a.download = 'gamesroom-backup.json';
+                        a.click();
+                      }}>📥 Export JSON</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* NEW PLAYER */}
+      {dialog === 'newPlayer' && (
+        <div className="dialog-overlay" onClick={e => { if(e.target === e.currentTarget){ setDialog(null); } }}>
+          <div className="dialog">
+            <div className="dialog-title">New Player</div>
+
+            {/* Step 1: Name */}
+            <div className="input-group">
+              <label className="input-label">Player Name</label>
+              <input className="input" value={newPlayerName} onChange={e => setNewPlayerName(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && addPlayer()} placeholder="Enter name..." autoFocus/>
+            </div>
+
+            {/* Step 2: Avatar type toggle */}
+            <div style={{marginBottom:'16px'}}>
+              <label className="input-label">Choose Avatar Style</label>
+              <div className="avatar-mode-row">
+                <button className={"avatar-mode-btn " + (avatarMode === 'initials' ? 'active' : '')}
+                  onClick={() => { setAvatarMode('initials'); setCapturedPhoto(null); }}>
+                  <span className="mode-icon">🎨</span>
+                  Colour Initials
+                </button>
+                <button className={"avatar-mode-btn " + (avatarMode === 'camera' ? 'active' : '')}
+                  onClick={() => { setAvatarMode('camera'); setCapturedPhoto(null); }}>
+                  <span className="mode-icon">📷</span>
+                  Take Photo
+                </button>
+                <button className={"avatar-mode-btn " + (avatarMode === 'upload' ? 'active' : '')}
+                  onClick={() => { setAvatarMode('upload'); setCapturedPhoto(null); }}>
+                  <span className="mode-icon">🖼️</span>
+                  Upload
+                </button>
+              </div>
+            </div>
+
+            {/* ── INITIALS PREVIEW ── */}
+            {avatarMode === 'initials' && (
+              <div style={{textAlign:'center',marginBottom:'16px'}}>
+                {(() => {
+                  const colorIdx = data.players.length % AVATAR_COLORS.length;
+                  const [fg, bg] = AVATAR_COLORS[colorIdx];
+                  return (
+                    <div className="avatar-initials-preview" style={{background: bg, color: fg, borderColor: fg}}>
+                      {newPlayerName.trim() ? getInitials(newPlayerName) : '?'}
+                    </div>
+                  );
+                })()}
+                <div style={{fontSize:'0.8rem',color:'var(--text2)',letterSpacing:'1px'}}>
+                  Your initials will appear in a colour circle
+                </div>
+              </div>
+            )}
+
+            {/* ── CAMERA ── */}
+            {avatarMode === 'camera' && (
+              <div style={{textAlign:'center',marginBottom:'16px'}}>
+                {capturedPhoto ? (
+                  <div>
+                    <div className="avatar-preview-circle" style={{border:'3px solid var(--accent4)'}}>
+                      <img src={capturedPhoto} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                    </div>
+                    <div style={{fontSize:'0.85rem',color:'var(--accent4)',marginBottom:'16px',letterSpacing:'1px'}}>✅ Looking good!</div>
+                    <label className="btn btn-secondary btn-sm" style={{cursor:'pointer',display:'inline-block'}}>
+                      🔄 Retake
+                      <input type="file" accept="image/*" capture="user" style={{display:'none'}} onChange={e => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = ev => setCapturedPhoto(ev.target.result);
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}/>
+                    </label>
+                  </div>
+                ) : (
+                  <div>
+                    <label style={{cursor:'pointer',display:'block'}}>
+                      <div className="avatar-preview-circle" style={{color:'var(--text2)',flexDirection:'column',gap:'8px'}}>
+                        <span style={{fontSize:'3.5rem'}}>🤳</span>
+                        <span style={{fontSize:'0.65rem',letterSpacing:'2px',textTransform:'uppercase',padding:'0 10px',textAlign:'center'}}>Tap to open camera</span>
+                      </div>
+                      <input type="file" accept="image/*" capture="user" style={{display:'none'}} onChange={e => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = ev => setCapturedPhoto(ev.target.result);
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}/>
+                    </label>
+                    <div className="camera-btn-row" style={{marginTop:'16px'}}>
+                      <label className="btn btn-primary" style={{cursor:'pointer',display:'inline-block'}}>
+                        🤳 Take Picture
+                        <input type="file" accept="image/*" capture="user" style={{display:'none'}} onChange={e => {
+                          const file = e.target.files[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = ev => setCapturedPhoto(ev.target.result);
+                          reader.readAsDataURL(file);
+                          e.target.value = '';
+                        }}/>
+                      </label>
+                    </div>
+                    <div style={{fontSize:'0.75rem',color:'var(--text2)',letterSpacing:'1px',marginTop:'8px'}}>
+                      Opens your front camera directly
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── UPLOAD ── */}
+            {avatarMode === 'upload' && (
+              <div style={{marginBottom:'16px'}}>
+                {capturedPhoto ? (
+                  <div style={{textAlign:'center'}}>
+                    <div className="avatar-preview-circle" style={{border:'3px solid var(--accent4)'}}>
+                      <img src={capturedPhoto} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                    </div>
+                    <div style={{fontSize:'0.85rem',color:'var(--accent4)',marginBottom:'12px',letterSpacing:'1px'}}>✅ Photo selected!</div>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setCapturedPhoto(null)}>🔄 Choose Different</button>
+                  </div>
+                ) : (
+                  <label style={{cursor:'pointer',display:'block'}}>
+                    <div className="upload-zone">
+                      <div className="upload-icon">🖼️</div>
+                      <div className="upload-label">Tap here to choose a photo from your gallery</div>
+                      <div style={{fontSize:'0.75rem',marginTop:'8px',opacity:0.6}}>JPG, PNG — any size</div>
+                    </div>
+                    <input type="file" accept="image/*" style={{display:'none'}} onChange={e => {
+                      const file = e.target.files[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = ev => { setCapturedPhoto(ev.target.result); };
+                      reader.readAsDataURL(file);
+                    }}/>
+                  </label>
+                )}
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="dialog-actions">
+              <button className="btn btn-secondary" onClick={() => setDialog(null)}>Cancel</button>
+              <button className="btn btn-primary"
+                style={{opacity: (!newPlayerName.trim() || ((avatarMode === 'camera' || avatarMode === 'upload') && !capturedPhoto)) ? 0.4 : 1}}
+                onClick={addPlayer}>
+                ＋ Add Player
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* NEW GAME */}
+      {dialog === 'newGame' && (
+        <div className="dialog-overlay" onClick={e => e.target === e.currentTarget && setDialog(null)}>
+          <div className="dialog">
+            <div className="dialog-title">Add Game</div>
+            <div className="input-group">
+              <label className="input-label">Game Name</label>
+              <input className="input" value={newGameData.name} onChange={e => setNewGameData(d => ({...d, name: e.target.value}))} placeholder="e.g. Scrabble" autoFocus/>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Icon (emoji)</label>
+              <input className="input" value={newGameData.icon} onChange={e => setNewGameData(d => ({...d, icon: e.target.value}))} placeholder="🎲"/>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Category</label>
+              <select className="input" value={newGameData.category} onChange={e => setNewGameData(d => ({...d, category: e.target.value}))}>
+                {['Board Game','Card Game','Table Sports','Console','Retro Console','Precision','Arcade','Party Game'].map(c => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Max Players</label>
+              <input className="input" type="number" min="2" max="20" value={newGameData.maxPlayers} onChange={e => setNewGameData(d => ({...d, maxPlayers: e.target.value}))}/>
+            </div>
+            <div className="dialog-actions">
+              <button className="btn btn-secondary" onClick={() => setDialog(null)}>Cancel</button>
+              <button className="btn btn-primary" onClick={addGame}>Add Game</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RECORD MATCH */}
+      {dialog === 'newMatch' && (
+        <div className="dialog-overlay" onClick={e => e.target === e.currentTarget && setDialog(null)}>
+          <div className="dialog">
+            <div className="dialog-title">Record Match</div>
+
+            {data.players.length < 2 ? (
+              <div>
+                <p style={{color:'var(--text2)',marginBottom:'16px'}}>You need at least 2 players. Add players first!</p>
+                <div className="dialog-actions">
+                  <button className="btn btn-secondary" onClick={() => setDialog(null)}>Cancel</button>
+                  <button className="btn btn-primary" onClick={() => setDialog('newPlayer')}>Add Player</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="input-group">
+                  <label className="input-label">Game</label>
+                  <select className="input" value={matchState.gameId} onChange={e => setMatchState(s => ({...s, gameId: e.target.value, players:[], winners:[]}))}>
+                    <option value="">Select a game...</option>
+                    {data.games.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
+                  </select>
+                </div>
+
+                {matchState.gameId && (
+                  <>
+                    <div className="input-group">
+                      <label className="input-label">Who played? (select all players)</label>
+                      <div className="players-selector">
+                        {data.players.map(p => (
+                          <div key={p.id}
+                            className={`player-chip ${matchState.players.includes(p.id) ? 'selected' : ''}`}
+                            onClick={() => {
+                              setMatchState(s => {
+                                const inPlayers = s.players.includes(p.id);
+                                const newPlayers = inPlayers ? s.players.filter(x=>x!==p.id) : [...s.players, p.id];
+                                const newWinners = s.winners.filter(x => newPlayers.includes(x));
+                                return {...s, players: newPlayers, winners: newWinners};
+                              });
+                            }}>
+                            <Avatar player={p} size={36} style={{margin:'0 auto 4px', fontSize:'0.85rem'}}/>
+                            <div>{p.name}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {matchState.players.length >= 2 && (
+                      <div className="input-group">
+                        <label className="input-label">🏆 Who won?</label>
+                        <div className="players-selector">
+                          {matchState.players.map(pid => {
+                            const p = data.players.find(x => x.id === pid);
+                            if (!p) return null;
+                            return (
+                              <div key={pid}
+                                className={`player-chip ${matchState.winners.includes(pid) ? 'winner' : 'selected'}`}
+                                onClick={() => {
+                                  setMatchState(s => {
+                                    const inW = s.winners.includes(pid);
+                                    return {...s, winners: inW ? s.winners.filter(x=>x!==pid) : [...s.winners, pid]};
+                                  });
+                                }}>
+                                <div style={{fontSize:'1.4rem',marginBottom:'4px'}}>{matchState.winners.includes(pid)?'🏆':'—'}</div>
+                                <div>{p.name}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                <div className="dialog-actions">
+                  <button className="btn btn-secondary" onClick={() => setDialog(null)}>Cancel</button>
+                  <button className="btn btn-primary"
+                    disabled={!matchState.gameId || matchState.players.length < 2 || matchState.winners.length === 0}
+                    style={{opacity: (!matchState.gameId || matchState.players.length < 2 || matchState.winners.length === 0) ? 0.4 : 1}}
+                    onClick={recordMatch}>
+                    🏆 Record Win
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* EDIT MATCH */}
+      {editingMatch && (
+        <div className="dialog-overlay" onClick={e => e.target === e.currentTarget && setEditingMatch(null)}>
+          <div className="dialog">
+            <div className="dialog-title">Edit Match</div>
+            <div className="input-group">
+              <label className="input-label">Game</label>
+              <select className="input" value={editingMatch.gameId} onChange={e => {
+                const g = data.games.find(x => x.id === e.target.value);
+                setEditingMatch(m => ({...m, gameId: e.target.value, gameName: g?.name||'', gameIcon: g?.icon||'🎮'}));
+              }}>
+                {data.games.map(g => <option key={g.id} value={g.id}>{g.icon} {g.name}</option>)}
+              </select>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Date</label>
+              <input type="date" className="input"
+                value={editingMatch.date ? editingMatch.date.slice(0,10) : ''}
+                onChange={e => setEditingMatch(m => ({...m, date: new Date(e.target.value).toISOString()}))}/>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Players in this match</label>
+              <div className="players-selector">
+                {data.players.map(p => (
+                  <div key={p.id}
+                    className={`player-chip ${editingMatch.playerIds.includes(p.id)?'selected':''}`}
+                    onClick={() => setEditingMatch(m => {
+                      const inP = m.playerIds.includes(p.id);
+                      const newP = inP ? m.playerIds.filter(x=>x!==p.id) : [...m.playerIds, p.id];
+                      return {...m, playerIds: newP, winnerIds: m.winnerIds.filter(x=>newP.includes(x))};
+                    })}>
+                    <Avatar player={p} size={32} style={{margin:'0 auto 3px', fontSize:'0.8rem'}}/>
+                    <div>{p.name}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {editingMatch.playerIds.length >= 1 && (
+              <div className="input-group">
+                <label className="input-label">🏆 Winners</label>
+                <div className="players-selector">
+                  {editingMatch.playerIds.map(pid => {
+                    const p = data.players.find(x=>x.id===pid);
+                    if (!p) return null;
+                    return (
+                      <div key={pid}
+                        className={`player-chip ${editingMatch.winnerIds.includes(pid)?'winner':'selected'}`}
+                        onClick={() => setEditingMatch(m => {
+                          const inW = m.winnerIds.includes(pid);
+                          return {...m, winnerIds: inW ? m.winnerIds.filter(x=>x!==pid) : [...m.winnerIds, pid]};
+                        })}>
+                        <div style={{fontSize:'1.2rem',marginBottom:'3px'}}>{editingMatch.winnerIds.includes(pid)?'🏆':'—'}</div>
+                        <div>{p.name}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            <div className="dialog-actions">
+              <button className="btn btn-secondary" onClick={() => setEditingMatch(null)}>Cancel</button>
+              <button className="btn btn-primary" onClick={() => saveEditMatch(editingMatch)}>💾 Save Changes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT PLAYER */}
+      {editingPlayer && (
+        <div className="dialog-overlay" onClick={e => e.target === e.currentTarget && setEditingPlayer(null)}>
+          <div className="dialog">
+            <div className="dialog-title">Rename Player</div>
+            <div className="input-group">
+              <label className="input-label">Player Name</label>
+              <input className="input" autoFocus value={editingPlayer.name}
+                onChange={e => setEditingPlayer(p => ({...p, name: e.target.value}))}
+                onKeyDown={e => e.key === 'Enter' && saveEditPlayer(editingPlayer)}/>
+            </div>
+            <div className="dialog-actions">
+              <button className="btn btn-secondary" onClick={() => setEditingPlayer(null)}>Cancel</button>
+              <button className="btn btn-primary" onClick={() => saveEditPlayer(editingPlayer)}>💾 Save</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CELEBRATION */}
+      {celebration && (
+        <Celebration winners={celebration.winners} gameName={celebration.gameName} onClose={() => setCelebration(null)}/>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
