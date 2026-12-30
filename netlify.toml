@@ -1,0 +1,8 @@
+# This old web app now sends visitors to the new website.
+# Temporary (302) so it is easy to undo: delete this block and publish again.
+# force = true is needed because index.html still exists here.
+[[redirects]]
+  from = "/*"
+  to = "https://gamesroomhq.app/"
+  status = 302
+  force = true
